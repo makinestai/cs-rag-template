@@ -1,0 +1,205 @@
+# Customer Support RAG — Dify ワークフロー定義
+#
+# このファイルは Dify Web UI（http://localhost）の Studio から
+# 「DSL からインポート」でロード可能な雛形です。
+#
+# Day 8-9 で本実装を完成させる。本ファイルは構造とパラメータの雛形のみ。
+# 詳細：dify/README.md
+#
+# 4 ステップ構成：
+#   1. start                — ユーザー入力受付
+#   2. classify_intent      — 意図分類（faq / order / policy / composite）
+#   3. retrieve_knowledge   — Knowledge 検索（FAQ / Orders / Policies 並列）
+#   4. generate_response    — Claude Sonnet 4.5 で引用付き応答生成
+
+app:
+  name: "Customer Support RAG"
+  description: "業務特化 RAG カスタマーサポート（cs-rag-template）"
+  mode: workflow
+  icon: 🛍️
+  icon_background: "#FFEAD5"
+
+kind: app
+version: 0.1.0
+
+workflow:
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: "ご質問をどうぞ。配送・返品・商品仕様・注文照会など、Sample Shop のサポートに対応します。"
+    suggested_questions:
+      - "配送にかかる日数は？"
+      - "注文 ORD-000123 の配送状況を教えて"
+      - "返品ポリシーを教えてください"
+    suggested_questions_after_answer:
+      enabled: true
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+
+  graph:
+    nodes:
+      # ===== 1. Start: ユーザー入力 =====
+      - id: start
+        type: start
+        position: { x: 80, y: 280 }
+        data:
+          title: "Start"
+          variables:
+            - variable: question
+              type: paragraph
+              label: "ユーザーの質問"
+              required: true
+
+      # ===== 2. 意図分類 =====
+      - id: classify_intent
+        type: question-classifier
+        position: { x: 320, y: 280 }
+        data:
+          title: "意図分類"
+          model:
+            provider: anthropic
+            name: claude-haiku-4-5    # 高速・低コストの軽量モデル
+            mode: chat
+            completion_params:
+              temperature: 0
+              max_tokens: 100
+          query_variable_selector: ["start", "question"]
+          classes:
+            - id: faq_simple
+              name: "FAQ"
+            - id: order_lookup
+              name: "注文照会"
+            - id: policy_interpretation
+              name: "ポリシー解釈"
+            - id: composite
+              name: "複合（複数情報必要）"
+          instruction: |
+            ユーザーの質問を以下のいずれかに分類してください：
+            - FAQ：商品・配送・返品の一般的な質問
+            - 注文照会：特定の注文番号（ORD-xxxxxx）に関する質問
+            - ポリシー解釈：規約・約款の解釈を要する質問
+            - 複合：上記が複数組み合わさる質問
+
+      # ===== 3a. FAQ Knowledge 検索 =====
+      - id: retrieve_faq
+        type: knowledge-retrieval
+        position: { x: 600, y: 100 }
+        data:
+          title: "FAQ Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids:
+            - "{{KNOWLEDGE_FAQ_ID}}"  # ingest.py 実行時に置換
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3b. Orders Knowledge 検索 =====
+      - id: retrieve_orders
+        type: knowledge-retrieval
+        position: { x: 600, y: 280 }
+        data:
+          title: "Orders Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids:
+            - "{{KNOWLEDGE_ORDERS_ID}}"
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3c. Policies Knowledge 検索 =====
+      - id: retrieve_policies
+        type: knowledge-retrieval
+        position: { x: 600, y: 460 }
+        data:
+          title: "Policies Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids:
+            - "{{KNOWLEDGE_POLICIES_ID}}"
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 4. Claude で引用付き応答生成 =====
+      - id: generate_response
+        type: llm
+        position: { x: 880, y: 280 }
+        data:
+          title: "応答生成 + 引用付与"
+          model:
+            provider: anthropic
+            name: claude-sonnet-4-5
+            mode: chat
+            completion_params:
+              temperature: 0.3
+              max_tokens: 1024
+          prompt_template:
+            - role: system
+              text: |
+                あなたは Sample Shop のカスタマーサポート AI です。
+                以下の Knowledge から得られた情報を元に、ユーザーの質問に正確かつ親切に答えてください。
+
+                重要なルール：
+                1. Knowledge にない情報は推測せず、「お問い合わせいただいた件は当方で確認できませんでした。サポート窓口にご連絡ください。」と回答する
+                2. 回答末尾に「【出典】」セクションを必ず付け、参照した Knowledge の id を列挙する
+                3. 接客トーンを保つ（敬語、簡潔、押し付けがましくない）
+                4. 個人情報を含む回答は絶対にしない
+
+                FAQ Knowledge:
+                {{#retrieve_faq.result#}}
+
+                Orders Knowledge:
+                {{#retrieve_orders.result#}}
+
+                Policies Knowledge:
+                {{#retrieve_policies.result#}}
+            - role: user
+              text: "{{#start.question#}}"
+
+      # ===== End =====
+      - id: end
+        type: end
+        position: { x: 1140, y: 280 }
+        data:
+          title: "End"
+          outputs:
+            - variable: answer
+              value_selector: ["generate_response", "text"]
+
+    edges:
+      - { source: start, target: classify_intent }
+      - { source: classify_intent, target: retrieve_faq, sourceHandle: faq_simple }
+      - { source: classify_intent, target: retrieve_orders, sourceHandle: order_lookup }
+      - { source: classify_intent, target: retrieve_policies, sourceHandle: policy_interpretation }
+      - { source: classify_intent, target: retrieve_faq, sourceHandle: composite }
+      - { source: classify_intent, target: retrieve_orders, sourceHandle: composite }
+      - { source: classify_intent, target: retrieve_policies, sourceHandle: composite }
+      - { source: retrieve_faq, target: generate_response }
+      - { source: retrieve_orders, target: generate_response }
+      - { source: retrieve_policies, target: generate_response }
+      - { source: generate_response, target: end }
+
+  # 環境変数（Dify 側で上書き可能）
+  environment_variables:
+    - name: KNOWLEDGE_FAQ_ID
+      value: ""
+      description: "FAQ Knowledge base ID（ingest.py 実行後に自動投入）"
+    - name: KNOWLEDGE_ORDERS_ID
+      value: ""
+      description: "Orders Knowledge base ID"
+    - name: KNOWLEDGE_POLICIES_ID
+      value: ""
+      description: "Policies Knowledge base ID"
+
+# 注意事項
+# - composite カテゴリは 3 Knowledge 並列検索になるため、Dify の並列実行設定確認必要
+# - Day 8-9 で Dify Web UI で動作確認、必要に応じてエッジ・ノード調整
+# - 評価モード時は generate_response の temperature を 0 に変更（decision: dify/README.md）
