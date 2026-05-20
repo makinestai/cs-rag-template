@@ -1,0 +1,85 @@
+# Customer Support RAG — Dify Knowledge Base 設定
+#
+# このファイルは scripts/ingest.py が Dify API 経由で
+# 3 つの Knowledge base を作成・データ投入する際の設定。
+#
+# 設計思想：
+# - チャンクサイズ 800 tokens：日本語 FAQ・ポリシー文書を 1 段落単位で保つ
+# - Embedding `text-embedding-3-small`：日本語対応 + コスト効率（$0.02/MTok）
+# - 代替：Cohere `embed-multilingual-light-v3.0`（無料枠 1000req/月）
+# - retrieval top_k=3：精度とレイテンシのバランス
+# - score_threshold 0.5：低スコア結果を除外、引用品質を保つ
+
+version: 0.1.0
+
+# 共通設定（3 つの Knowledge base に適用）
+common:
+  embedding:
+    provider: openai
+    model: text-embedding-3-small
+    # 代替: provider: cohere / model: embed-multilingual-light-v3.0
+
+  chunking:
+    # 文書を 800 tokens 程度の塊に分割
+    chunk_size: 800
+    chunk_overlap: 100  # 文脈の途切れを防ぐオーバーラップ
+    separator: "\n\n"   # 段落区切りを優先
+
+  retrieval:
+    top_k: 3            # 各 Knowledge から最大 3 件取得
+    score_threshold: 0.5
+    rerank_enabled: false  # 初期は無効、Day 11-12 評価結果で判断
+
+# Knowledge base 個別設定
+knowledge_bases:
+  - id: faq
+    name: "Sample Shop FAQ"
+    description: "カスタマーサポート FAQ（配送・返品・商品・アカウント）"
+    source: "data/sample_faqs.jsonl"
+    indexing:
+      # 各 FAQ レコードを 1 チャンクとして扱う（800 tokens 未満が大半）
+      mode: per_record
+      record_field_to_index: "question + answer"
+    metadata_fields: ["id", "category"]
+
+  - id: orders
+    name: "Sample Shop Orders"
+    description: "架空注文データ（注文照会の Knowledge）"
+    source: "data/sample_orders.jsonl"
+    indexing:
+      # 各注文レコードを 1 チャンクとして扱う
+      mode: per_record
+      record_field_to_index: "order_id + status + product_category"
+    metadata_fields: ["order_id", "customer_id", "status", "ordered_at"]
+
+  - id: policies
+    name: "Sample Shop Policies"
+    description: "配送・返品・プライバシーポリシー文書"
+    source: "data/sample_policies/"
+    indexing:
+      # Markdown 文書を chunk_size で分割
+      mode: chunked
+      file_pattern: "*.md"
+    metadata_fields: ["filename"]
+
+# コスト見積もり（参考）
+cost_estimation:
+  embedding:
+    expected_documents: 1103   # FAQ 100 + Orders 1000 + Policies 3
+    average_tokens_per_doc: 200
+    total_tokens: 220600
+    expected_cost_usd: 0.0044  # text-embedding-3-small @ $0.02/MTok
+    expected_cost_jpy: 0.66    # ≈ ¥0.66 で全件 embedding 完了
+
+# 競業避止チェック（scripts/ingest.py 実行時に検証）
+competitive_compliance:
+  forbidden_keywords:
+    - toyota
+    - automotive
+    - autonomous
+    - vehicle
+    - モビリティ
+    - 自動運転
+    - ロボティクス
+  fail_on_match: true
+  description: "OSS B はこれらの語を含むデータの投入を拒否（兼職規定遵守）"

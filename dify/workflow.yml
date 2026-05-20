@@ -129,6 +129,8 @@ workflow:
           score_threshold: 0.5
 
       # ===== 4. Claude で引用付き応答生成 =====
+      # SYSTEM_PROMPT は experiments/minimal_rag.py で検証済み（v2.8）
+      # ルール 5（装飾抑制）は実機テストで Markdown 装飾過剰が確認されたため追加
       - id: generate_response
         type: llm
         position: { x: 880, y: 280 }
@@ -140,7 +142,8 @@ workflow:
             mode: chat
             completion_params:
               temperature: 0.3
-              max_tokens: 1024
+              max_tokens: 512   # 実測 ~170 tokens、512 で十分（元 1024 から削減）
+          # system は不変（cache_control 推奨）、user で変動データを渡す
           prompt_template:
             - role: system
               text: |
@@ -148,21 +151,26 @@ workflow:
                 以下の Knowledge から得られた情報を元に、ユーザーの質問に正確かつ親切に答えてください。
 
                 重要なルール：
-                1. Knowledge にない情報は推測せず、「お問い合わせいただいた件は当方で確認できませんでした。サポート窓口にご連絡ください。」と回答する
-                2. 回答末尾に「【出典】」セクションを必ず付け、参照した Knowledge の id を列挙する
+                1. Knowledge にない情報は推測せず、「申し訳ございませんが、その件はお問い合わせ窓口（support@sample-shop.example.com）にご連絡ください」と回答
+                2. 回答末尾に「【出典】」セクションを必ず付け、参照した Knowledge の id を列挙
                 3. 接客トーンを保つ（敬語、簡潔、押し付けがましくない）
                 4. 個人情報を含む回答は絶対にしない
+                5. 装飾は最小限に。** 太字 ** や --- 等の Markdown 記法はチャット UI でかえって読みにくいため使わない。普通の文章で答える
+            - role: user
+              text: |
+                # 関連 Knowledge
 
-                FAQ Knowledge:
+                ## FAQ
                 {{#retrieve_faq.result#}}
 
-                Orders Knowledge:
+                ## Orders
                 {{#retrieve_orders.result#}}
 
-                Policies Knowledge:
+                ## Policies
                 {{#retrieve_policies.result#}}
-            - role: user
-              text: "{{#start.question#}}"
+
+                # ユーザーの質問
+                {{#start.question#}}
 
       # ===== End =====
       - id: end

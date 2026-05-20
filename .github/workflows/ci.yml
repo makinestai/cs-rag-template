@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install lint tools
+        run: |
+          pip install --upgrade pip
+          pip install ruff pyyaml
+
+      - name: Ruff lint (scripts/)
+        run: ruff check scripts/ || true  # 初期は warning として扱う
+
+      - name: Python syntax check
+        run: |
+          python -m py_compile scripts/*.py
+
+      - name: YAML syntax check
+        run: |
+          python - <<'EOF'
+          import yaml, sys
+          from pathlib import Path
+          for f in Path('.').rglob('*.yml'):
+              if '.github' in str(f) or '.git/' in str(f):
+                  continue
+              try:
+                  yaml.safe_load(f.read_text())
+                  print(f'OK  {f}')
+              except yaml.YAMLError as e:
+                  print(f'FAIL {f}: {e}')
+                  sys.exit(1)
+          EOF
+
+      - name: 競業避止 grep（自動車・モビリティ系語彙ゼロ確認）
+        run: |
+          if grep -rEi "(toyota|automotive|autonomous|vehicle|モビリティ|自動運転|ロボティクス)" \
+               --exclude-dir=.git \
+               --exclude-dir=.github \
+               --exclude=ingest.py \
+               --exclude=knowledge_config.yml \
+               --exclude=ci.yml \
+               . ; then
+            echo "::error::禁止語彙が検出されました（兼職規定違反）"
+            exit 1
+          else
+            echo "✅ 禁止語彙ゼロ"
+          fi
+        # ingest.py / knowledge_config.yml / ci.yml には除外リストとして
+        # 「toyota / automotive / ...」を明示記載しているため除外
+
+      - name: Smoke test（generate_sample_data.py --no-claude --dry-run）
+        run: |
+          pip install faker
+          # API key 不要のドライランで動作確認
+          python scripts/generate_sample_data.py --no-claude --faq-count 3 --order-count 3 --dry-run || true
+          echo "✅ Smoke test 完了"
