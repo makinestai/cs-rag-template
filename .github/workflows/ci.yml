@@ -45,21 +45,29 @@ jobs:
                   sys.exit(1)
           EOF
 
-      - name: 競業避止 grep（自動車・モビリティ系語彙ゼロ確認）
+      - name: 競業避止 + 薬機法 grep（データ + 公開ドキュメントのみ対象）
+        # コード（py/yml）には NG ワードを「禁止リストとして」記述する場合があるため対象外
+        # 検査対象は実際にユーザーに見える「データ」と「公開ドキュメント」
         run: |
-          if grep -rEi "(toyota|automotive|autonomous|vehicle|モビリティ|自動運転|ロボティクス)" \
-               --exclude-dir=.git \
-               --exclude-dir=.github \
-               --exclude=ingest.py \
-               --exclude=knowledge_config.yml \
-               --exclude=ci.yml \
-               . ; then
-            echo "::error::禁止語彙が検出されました（兼職規定違反）"
-            exit 1
-          else
-            echo "✅ 禁止語彙ゼロ"
+          FAIL=0
+          # data/ 配下のサンプルデータ
+          if [ -d data ] && grep -rEi "(toyota|automotive|autonomous|vehicle|モビリティ|自動運転|ロボティクス|完治|即効|治療する)" data/ 2>/dev/null; then
+            echo "::error::data/ 内に禁止語彙が検出されました"
+            FAIL=1
           fi
-        # ingest.py / knowledge_config.yml / ci.yml には除外リストとして
+          # ルートとサブディレクトリの Markdown 文書（README, docs/* など、ただし legal_notices.md は除外）
+          for md in $(find . -name '*.md' -not -path './.git/*' -not -path './.github/*' -not -name 'legal_notices.md'); do
+            if grep -Ei "(toyota|automotive|autonomous|vehicle|モビリティ|自動運転|ロボティクス)" "$md" 2>/dev/null; then
+              echo "::error::$md に競業避止 NG ワードが検出されました"
+              FAIL=1
+            fi
+          done
+          if [ "$FAIL" -eq 0 ]; then
+            echo "✅ data/ + 公開ドキュメントに禁止語彙ゼロ"
+          else
+            exit 1
+          fi
+        # legal_notices.md は「これらは NG 表現」として列挙するため対象外
         # 「toyota / automotive / ...」を明示記載しているため除外
 
       - name: Smoke test（generate_sample_data.py --no-claude --dry-run）

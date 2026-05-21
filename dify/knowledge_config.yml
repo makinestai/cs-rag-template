@@ -1,79 +1,86 @@
-# Customer Support RAG — Dify Knowledge Base 設定
+# Customer Support RAG — Dify Knowledge Base 設定（v3 美容業界集中版）
 #
-# このファイルは scripts/ingest.py が Dify API 経由で
-# 3 つの Knowledge base を作成・データ投入する際の設定。
+# v2.9.3 採択（2026-05-21）：
+# - 4 Knowledge base 構成：FAQ / Products / Skin Concerns / Policies
+# - 競業避止 + 薬機法 NG ワード両方の grep
+#
+# scripts/ingest.py が本ファイルを読んで Dify API 経由で投入する。
 #
 # 設計思想：
-# - チャンクサイズ 800 tokens：日本語 FAQ・ポリシー文書を 1 段落単位で保つ
-# - Embedding `text-embedding-3-small`：日本語対応 + コスト効率（$0.02/MTok）
-# - 代替：Cohere `embed-multilingual-light-v3.0`（無料枠 1000req/月）
-# - retrieval top_k=3：精度とレイテンシのバランス
-# - score_threshold 0.5：低スコア結果を除外、引用品質を保つ
+# - チャンクサイズ 800 tokens（日本語 FAQ・ポリシー 1 段落単位）
+# - Embedding text-embedding-3-small（日本語対応 + コスト効率 $0.02/MTok）
+# - retrieval top_k=3、score_threshold 0.5
 
-version: 0.1.0
+version: 0.3.0
 
-# 共通設定（3 つの Knowledge base に適用）
+# 共通設定
 common:
   embedding:
     provider: openai
     model: text-embedding-3-small
-    # 代替: provider: cohere / model: embed-multilingual-light-v3.0
+    # 代替: provider: cohere / model: embed-multilingual-light-v3.0（無料枠 1000req/月）
 
   chunking:
-    # 文書を 800 tokens 程度の塊に分割
     chunk_size: 800
-    chunk_overlap: 100  # 文脈の途切れを防ぐオーバーラップ
-    separator: "\n\n"   # 段落区切りを優先
+    chunk_overlap: 100
+    separator: "\n\n"
 
   retrieval:
-    top_k: 3            # 各 Knowledge から最大 3 件取得
+    top_k: 3
     score_threshold: 0.5
-    rerank_enabled: false  # 初期は無効、Day 11-12 評価結果で判断
+    rerank_enabled: false
 
-# Knowledge base 個別設定
+# Knowledge base 個別設定（v3 で 4 種に拡張）
 knowledge_bases:
   - id: faq
-    name: "Sample Shop FAQ"
-    description: "カスタマーサポート FAQ（配送・返品・商品・アカウント）"
+    name: "Sample Beauty Shop FAQ"
+    description: "カスタマーサポート FAQ（配送・返品・商品・スキンケア・アカウント）"
     source: "data/sample_faqs.jsonl"
     indexing:
-      # 各 FAQ レコードを 1 チャンクとして扱う（800 tokens 未満が大半）
       mode: per_record
       record_field_to_index: "question + answer"
     metadata_fields: ["id", "category"]
 
-  - id: orders
-    name: "Sample Shop Orders"
-    description: "架空注文データ（注文照会の Knowledge）"
-    source: "data/sample_orders.jsonl"
+  - id: products
+    name: "Sample Beauty Shop Products"
+    description: "化粧品商品データ（成分・対応肌悩み・画像・価格）"
+    source: "data/sample_products.jsonl"
     indexing:
-      # 各注文レコードを 1 チャンクとして扱う
       mode: per_record
-      record_field_to_index: "order_id + status + product_category"
-    metadata_fields: ["order_id", "customer_id", "status", "ordered_at"]
+      record_field_to_index: "name + category + ingredients + skin_concerns + description"
+    metadata_fields: ["product_id", "category", "ingredients", "skin_concerns", "image_path", "price_jpy"]
+
+  - id: skin_concerns
+    name: "Sample Beauty Shop Skin Concerns"
+    description: "肌悩み 5 軸（ニキビ・シミ・赤み・毛穴・乾燥）× 推奨成分・アドバイスのマッピング"
+    source: "data/sample_skin_concerns.jsonl"
+    indexing:
+      mode: per_record
+      record_field_to_index: "concern + user_message + advice"
+    metadata_fields: ["id", "concern", "recommended_ingredients"]
 
   - id: policies
-    name: "Sample Shop Policies"
-    description: "配送・返品・プライバシーポリシー文書"
+    name: "Sample Beauty Shop Policies"
+    description: "配送・返品・プライバシーポリシー（肌画像取扱い含む）"
     source: "data/sample_policies/"
     indexing:
-      # Markdown 文書を chunk_size で分割
       mode: chunked
       file_pattern: "*.md"
     metadata_fields: ["filename"]
 
-# コスト見積もり（参考）
+# コスト見積もり（v3、参考）
 cost_estimation:
   embedding:
-    expected_documents: 1103   # FAQ 100 + Orders 1000 + Policies 3
+    expected_documents: 100   # FAQ 50 + Products 30 + Skin Concerns 17 + Policies 3
     average_tokens_per_doc: 200
-    total_tokens: 220600
-    expected_cost_usd: 0.0044  # text-embedding-3-small @ $0.02/MTok
-    expected_cost_jpy: 0.66    # ≈ ¥0.66 で全件 embedding 完了
+    total_tokens: 20000
+    expected_cost_usd: 0.0004
+    expected_cost_jpy: 0.06   # ≈ ¥0.06 で全件 embedding
 
-# 競業避止チェック（scripts/ingest.py 実行時に検証）
+# 競業避止 + 薬機法 NG ワードチェック
 competitive_compliance:
   forbidden_keywords:
+    # 競業避止（自動車・モビリティ系、本業領域）
     - toyota
     - automotive
     - autonomous
@@ -81,5 +88,10 @@ competitive_compliance:
     - モビリティ
     - 自動運転
     - ロボティクス
+    # 薬機法 NG（化粧品で使えない医療的表現）
+    - 完治
+    - 即効
+    - 治療する
+    - 薬効
   fail_on_match: true
-  description: "OSS B はこれらの語を含むデータの投入を拒否（兼職規定遵守）"
+  description: "競業避止（本業 NG 領域）+ 薬機法 NG 表現の検出、ヒット時は投入をスキップ"
