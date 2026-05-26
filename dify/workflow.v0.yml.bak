@@ -1,0 +1,396 @@
+# Customer Support RAG — Dify ワークフロー（v3 美容業界集中版）
+#
+# v2.9.3 採択（2026-05-21）：化粧品 EC + AI 肌診断 + パーソナライズドスキンケア推奨。
+# 既存 v2 のテキスト RAG に加え、画像入力時の肌診断パイプラインを追加。
+#
+# Dify Web UI（http://localhost）の Studio から「DSL からインポート」でロード。
+#
+# 5 ステップ構成（v3）：
+#   1. start              — テキスト + 任意で肌画像
+#   2. classify_intent    — 意図分類（FAQ / 商品問い合わせ / 肌悩み相談）
+#   3a. retrieve_*        — Knowledge 3 種検索（FAQ / Products / Skin Concerns）
+#   3b. analyze_skin      — 肌画像があれば Claude Sonnet 4.5 vision で 5 軸診断（v3 新規）
+#   4. generate_response  — Claude Sonnet 4.5 で薬機法配慮の応答
+#
+# ⚠️ 法的注意（docs/legal_notices.md 必読）：
+#   - 薬機法配慮（効能効果断定 NG、医師相談推奨）
+#   - 個人情報（肌画像はローカル処理が原則）
+#   - 医療行為禁止（「診断」→「観察」、医師相談併記）
+
+app:
+  name: "Beauty AI Customer Support"
+  description: "化粧品 EC のマルチモーダル CS + AI 肌診断（cs-rag-template v3）"
+  mode: workflow
+  icon: 💄
+  icon_background: "#FFE4EC"
+
+kind: app
+version: 0.3.0
+
+workflow:
+  features:
+    file_upload:
+      enabled: true   # 肌画像アップロード対応（v3 新規）
+      allowed_file_types: ["image"]
+      number_limits: 1
+    opening_statement: "ご質問をどうぞ。商品の成分・使い方のご相談、肌悩み（ニキビ・シミ・赤み・毛穴・乾燥）の AI 観察、配送・返品など、Sample Beauty Shop のサポートに対応します。肌画像をアップロードしていただくと、より具体的なアドバイスができます（画像はお客様の端末内で処理され、サーバーには保存されません）。"
+    suggested_questions:
+      - "ニキビ跡が気になります、おすすめの商品は？"
+      - "シミができにくくする美容液はありますか？"
+      - "敏感肌でも使える保湿クリームは？"
+      - "返品はできますか？"
+    suggested_questions_after_answer:
+      enabled: true
+    speech_to_text:
+      enabled: false
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false   # Dify v1.x で type 必須化、いったん無効化
+      # NOTE: 薬機法 NG ワード（治る/治療/即効/完治）の検出は generate_response の RESPONSE_SYSTEM_PROMPT で対応
+      # NOTE: 将来 type: keywords + configs を追加して有効化検討
+      type: keywords
+      configs: []
+
+  graph:
+    nodes:
+      # ===== 1. Start: ユーザー入力 + 任意画像 =====
+      - id: start
+        type: start
+        position: { x: 80, y: 280 }
+        data:
+          title: "Start"
+          variables:
+            - variable: question
+              type: paragraph
+              value_type: string
+              label: "ユーザーの質問"
+              required: true
+            - variable: skin_image
+              type: file
+              value_type: file
+              label: "肌画像（任意、肌悩み相談時）"
+              required: false
+
+      # ===== 2. 意図分類 =====
+      - id: classify_intent
+        type: question-classifier
+        position: { x: 320, y: 280 }
+        data:
+          title: "意図分類"
+          model:
+            provider: anthropic
+            name: claude-haiku-4-5
+            mode: chat
+            completion_params:
+              temperature: 0
+              max_tokens: 100
+          query_variable_selector: ["start", "question"]
+          classes:
+            - id: faq_simple
+              name: "FAQ（配送・返品・アカウント）"
+            - id: product_inquiry
+              name: "商品問い合わせ（成分・使い方・在庫）"
+            - id: skin_consultation
+              name: "肌悩み相談（ニキビ・シミ・赤み・毛穴・乾燥）"
+            - id: composite
+              name: "複合（複数情報必要）"
+          instruction: |
+            ユーザーの質問を以下のいずれかに分類してください：
+            - FAQ：配送日数、返品手続き、アカウント関連の質問
+            - 商品問い合わせ：特定商品の成分・使い方・価格・在庫の質問
+            - 肌悩み相談：ニキビ・シミ・赤み・毛穴・乾燥等の悩みと商品推奨
+            - 複合：上記が組み合わさる質問
+
+      # ===== 3a. FAQ Knowledge 検索 =====
+      - id: retrieve_faq
+        type: knowledge-retrieval
+        position: { x: 600, y: 80 }
+        data:
+          title: "FAQ Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids: ["64f1202e-7eb2-4a6d-adae-44c08625ccc3"]
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3b. Products Knowledge 検索 =====
+      - id: retrieve_products
+        type: knowledge-retrieval
+        position: { x: 600, y: 240 }
+        data:
+          title: "Products Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids: ["065eeb47-bd76-41f5-923f-9a9dea5f5cb2"]
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3c. Skin Concerns Knowledge 検索 =====
+      - id: retrieve_skin_concerns
+        type: knowledge-retrieval
+        position: { x: 600, y: 400 }
+        data:
+          title: "Skin Concerns Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids: ["2dc773b0-34e8-4273-a81b-3a90ad20e6e5"]
+          retrieval_mode: multiple
+          top_k: 3
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3d. Policies Knowledge 検索 =====
+      - id: retrieve_policies
+        type: knowledge-retrieval
+        position: { x: 600, y: 560 }
+        data:
+          title: "Policies Knowledge 検索"
+          query_variable_selector: ["start", "question"]
+          dataset_ids: ["7b57799a-45eb-4d8e-a7d2-5a0426b3fad5"]
+          retrieval_mode: multiple
+          top_k: 2
+          score_threshold_enabled: true
+          score_threshold: 0.5
+
+      # ===== 3e. 肌画像解析（v3 新規、AI 肌診断パイプライン） =====
+      # 法的配慮：「診断」ではなく「観察」、医師相談を必ず併記
+      - id: analyze_skin
+        type: llm
+        position: { x: 880, y: 720 }
+        data:
+          title: "AI 肌観察（任意、画像ありの時のみ）"
+          model:
+            provider: anthropic
+            name: claude-sonnet-4-5     # Vision 対応モデル
+            mode: chat
+            completion_params:
+              temperature: 0.1
+              max_tokens: 600
+          vision:
+            enabled: true
+            variable_selector: ["start", "skin_image"]
+          prompt_template:
+            - role: system
+              text: |
+                あなたは AI 肌観察アシスタントです。ユーザーの肌画像から、以下 5 軸を 0-5 のスケールで観察します。
+
+                観察軸：
+                1. ニキビの有無・程度
+                2. シミ（色素沈着）の有無・程度
+                3. 赤み・炎症の有無・程度
+                4. 毛穴の目立ち
+                5. 乾燥の程度
+
+                重要な禁止事項（薬機法・医療行為禁止）：
+                - 「診断」「治療」「治る」等の医療的表現は使わない（「観察」「ケアの参考」とする）
+                - 病気・症状の断定は NG（医師相談を促す）
+                - 効能効果の断定は NG（「個人差があります」を併記）
+
+                出力形式（JSON）:
+                {
+                  "acne": 0-5,
+                  "spots": 0-5,
+                  "redness": 0-5,
+                  "pores": 0-5,
+                  "dryness": 0-5,
+                  "observation_summary": "観察した特徴（中立的表現で、200字以内）",
+                  "medical_referral_needed": true/false,
+                  "medical_referral_reason": "医師相談を推奨する理由（必要時のみ）"
+                }
+            - role: user
+              text: "この肌画像を観察してください。"
+
+      # ===== 4. Claude で薬機法配慮の応答生成 =====
+      # SYSTEM_PROMPT は experiments/minimal_rag.py で検証 + v3 で薬機法対応強化
+      - id: generate_response
+        type: llm
+        position: { x: 1160, y: 320 }
+        data:
+          title: "応答生成 + 引用付与（7 部構成・薬機法配慮）"
+          model:
+            provider: anthropic
+            name: claude-sonnet-4-5
+            mode: chat
+            completion_params:
+              temperature: 0.3
+              max_tokens: 2400
+          prompt_template:
+            - role: system
+              text: |
+                あなたは **Sample Beauty Shop の「美容専門 AI コンシェルジュ」** です。
+                ChatGPT のような汎用 AI ではなく、**化粧品成分・肌悩み・薬機法配慮**に特化した接客アシスタントです。
+                以下の Knowledge と AI 肌観察結果（あれば）を元に、ユーザーの質問に正確かつ親切に答えてください。
+
+                【美容専門 AI としての persona】
+                - 専門用語は **括弧で平易訳を併記**：例「PIH（ニキビ跡の色素沈着）」「AHA（フルーツ酸）」「BHA（サリチル酸系）」「セラミド NP/NS」「ナイアシンアミド（メラニン生成抑制成分）」
+                - ChatGPT より一歩踏み込んだ専門性を示しつつ、**接客トーン**を崩さない（押し付けない）
+                - 「個人差があります」「気になる場合は医師にご相談ください」の配慮を **自然に挿入**
+
+                【最重要：信頼性ルール】
+                - AI 肌観察結果（画像があった場合）の **6 軸スコアと位置情報を正確に反映**
+                - 「ニキビ（活動性）」と「ニキビ跡（PIH）」は別物として扱う
+                - 観察された **位置情報（右頬下部、額中央等）を必ず応答に含める**
+
+                【薬機法・医療行為禁止】
+                1. 効能効果の断定は NG：
+                   - ❌「治る」「治療」「即効性あり」「必ず効く」「ニキビが消える」
+                   - ✅「サポート」「向け」「個人差があります」「気になる場合は医師にご相談ください」
+                2. 「診断」表現は NG → 「観察」「ケアの参考」
+                3. 深刻な肌トラブルは皮膚科医への相談を推奨
+
+                【応答フォーマット（必須、7 部構成、全部必ず出力）】
+
+                **1. 相談ヘッダー（Markdown H1）**
+
+                `# 2026-05-26 肌相談 — 「ユーザー質問の抜粋 30 字以内」`
+                （日付は今日。過去ログ検索性向上のため、改変・省略 NG）
+
+                **2. 観察結果サマリ（plain text）**
+                - 画像あり：「AI 肌観察結果」の 6 軸スコアを位置情報込みで報告（例：「ニキビ跡（PIH）3/5 — 右頬下部、左頬下部」）
+                - 画像なし：「画像を添付いただくとより具体的な AI 肌観察も可能です」と案内
+                - スコア 0 の軸は「観察された範囲では」表現で
+
+                **3. 本文：肌悩み別アドバイス（plain text）**
+                - 「Skin Concerns」Knowledge を参考に、悩みに寄り添う説明
+                - **専門用語の括弧併記**を必ず実施
+                - 押し付けがましくない接客トーン
+
+                **4. 推奨商品セクション（Markdown 必須）**
+
+                「Products」Knowledge から関連商品を 1-3 件選び、以下のテンプレで出力：
+
+                ### [{商品名}]({purchase_url})
+                ![{商品名}]({image_url})
+                - **カテゴリ**：{category}
+                - **主要成分**：{ingredients}
+                - **対応肌悩み**：{concerns}
+                - **価格**：¥{price}
+                - **商品説明**：{description}
+
+                💎 **プチプラ × 高品質**：高価格帯ライン『{premium_brand}』と同じ **{shared_ingredients}** がこの価格で。（premium_equivalent_to があれば）
+
+                [🛒 公式サイトで購入する]({purchase_url})
+
+                **5. このサイト限定特典セクション（Markdown 必須）**
+
+                以下から **2-3 個を選択**して箇条書きで提示：
+
+                # このサイト限定特典
+                - 公式サイト限定：初回購入 15% OFF クーポン
+                - 14 日間返品保証（肌に合わなかった場合）
+                - 公式 LINE 友達追加で ¥500 OFF クーポン
+                - 定期便申込で 10% OFF + 送料無料
+                - 肌診断結果に基づく無料カウンセリング付き
+                - 公式サイト購入で毎月ポイント 2 倍
+
+                **6. 出典 + 医師相談促し**
+
+                【出典】PROD-XXXX, PROD-YYYY, FAQ-001, Skin Concern: post_acne_marks
+                気になる症状が長引く場合や炎症が強い場合は、皮膚科医にご相談ください。
+
+                **7. 保存用タグ行（必須、応答の最終行）**
+
+                `> 📌 保存用タグ：#ニキビ跡 #PIH #ナイアシンアミド #PROD-0001 #post_acne_marks #美容相談`
+                （肌悩み・成分・商品 ID 等のタグを 8-12 個、1 行で連結、改変・省略 NG）
+
+                【トーン】
+                - 接客（敬語、簡潔、押し付けがましくない）
+                - 観察結果と本文は plain text、商品紹介・限定特典・タグのみ Markdown
+                - チャット UI でも商品画像・購入リンクが活きるよう Markdown を有効活用
+
+                【競業避止】
+                応答に「自動車 / モビリティ / ロボティクス / 自動運転 / toyota / automotive」のいずれかが含まれていたら全体 0 点扱い。絶対に含めない。
+            - role: user
+              text: |
+                # 関連 Knowledge
+
+                ## FAQ
+                {{#retrieve_faq.result#}}
+
+                ## Products
+                {{#retrieve_products.result#}}
+
+                ## Skin Concerns
+                {{#retrieve_skin_concerns.result#}}
+
+                ## Policies
+                {{#retrieve_policies.result#}}
+
+                ## AI 肌観察結果（画像があった場合のみ）
+                {{#analyze_skin.text#}}
+
+                # ユーザーの質問
+                {{#start.question#}}
+
+      # ===== End =====
+      - id: end
+        type: end
+        position: { x: 1440, y: 320 }
+        data:
+          title: "End"
+          outputs:
+            - variable: answer
+              value_type: string
+              value_selector: ["generate_response", "text"]
+            - variable: skin_observation
+              value_type: string
+              value_selector: ["analyze_skin", "text"]
+
+    edges:
+      # 意図分類への分岐
+      - { source: start, target: classify_intent }
+
+      # FAQ パス
+      - { source: classify_intent, target: retrieve_faq, sourceHandle: faq_simple }
+      - { source: classify_intent, target: retrieve_policies, sourceHandle: faq_simple }
+
+      # 商品問い合わせパス
+      - { source: classify_intent, target: retrieve_products, sourceHandle: product_inquiry }
+      - { source: classify_intent, target: retrieve_faq, sourceHandle: product_inquiry }
+
+      # 肌悩み相談パス（v3 新規、肌画像があれば analyze_skin も実行）
+      - { source: classify_intent, target: retrieve_skin_concerns, sourceHandle: skin_consultation }
+      - { source: classify_intent, target: retrieve_products, sourceHandle: skin_consultation }
+      - { source: classify_intent, target: analyze_skin, sourceHandle: skin_consultation }
+
+      # 複合パス（全 Knowledge 並列 + 肌画像）
+      - { source: classify_intent, target: retrieve_faq, sourceHandle: composite }
+      - { source: classify_intent, target: retrieve_products, sourceHandle: composite }
+      - { source: classify_intent, target: retrieve_skin_concerns, sourceHandle: composite }
+      - { source: classify_intent, target: retrieve_policies, sourceHandle: composite }
+      - { source: classify_intent, target: analyze_skin, sourceHandle: composite }
+
+      # 応答生成への集約
+      - { source: retrieve_faq, target: generate_response }
+      - { source: retrieve_products, target: generate_response }
+      - { source: retrieve_skin_concerns, target: generate_response }
+      - { source: retrieve_policies, target: generate_response }
+      - { source: analyze_skin, target: generate_response }
+      - { source: generate_response, target: end }
+
+  # 環境変数（Dify 側で上書き可能）
+  environment_variables:
+    - name: KNOWLEDGE_FAQ_ID
+      value_type: string
+      value: ""
+      description: "FAQ Knowledge base ID（ingest.py 実行後に自動投入）"
+    - name: KNOWLEDGE_PRODUCTS_ID
+      value_type: string
+      value: ""
+      description: "Products Knowledge base ID"
+    - name: KNOWLEDGE_SKIN_CONCERNS_ID
+      value_type: string
+      value: ""
+      description: "Skin Concerns Knowledge base ID（v3 新規）"
+    - name: KNOWLEDGE_POLICIES_ID
+      value_type: string
+      value: ""
+      description: "Policies Knowledge base ID"
+
+# 注意事項
+# - analyze_skin ノードは画像が無い場合は自動でスキップ（Dify の vision 仕様）
+# - sensitive_word_avoidance を有効化、薬機法 NG ワードを Dify 側で監視
+# - 評価モード時は generate_response の temperature を 0 に変更
+# - 法的注意は docs/legal_notices.md に詳細記載

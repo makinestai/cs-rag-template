@@ -1,0 +1,876 @@
+{
+  "metadata": {
+    "evaluated_at": "2026-05-23T16:22:33+09:00",
+    "evaluation_version": "v2.9.3",
+    "mode": "direct",
+    "target_model": "claude-sonnet-4-5",
+    "judge_model": "claude-sonnet-4-5",
+    "sample_data_sha256": {
+      "sample_faqs.jsonl": "769f12ac4edebd29",
+      "sample_products.jsonl": "890d534423c1963b",
+      "sample_skin_concerns.jsonl": "4197405d3ba3f33e"
+    },
+    "rubric_weights": {
+      "accuracy": 50,
+      "coverage": 20,
+      "tone": 10,
+      "latency": 10,
+      "cost": 10
+    },
+    "git_commit": "d066552",
+    "test_cases_count": 20,
+    "prompt_caching_enabled": true,
+    "target_usage_total": {
+      "input_tokens": 22963,
+      "output_tokens": 27924,
+      "cache_creation_input_tokens": 5920,
+      "cache_read_input_tokens": 53800
+    },
+    "judge_usage_total": {
+      "input_tokens": 29980,
+      "output_tokens": 5383,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 31900
+    },
+    "target_cost_jpy_total": 78.913,
+    "judge_cost_jpy_total": 27.038
+  },
+  "cases": [
+    {
+      "id": "tc_faq_001",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 35,
+        "coverage": 15,
+        "tone": 7,
+        "latency": 2,
+        "cost": 10
+      },
+      "total_score": 69,
+      "latency_ms": 9028,
+      "cost_jpy": 1.544,
+      "usage": {
+        "input_tokens": 1039,
+        "output_tokens": 437,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「配送にかかる日数は？」\n\nご質問ありがとうございます。配送に関するお問い合わせですね。\n\n恐れ入りますが、私は **美容専門 AI コンシェルジュ**として、化粧品成分や肌悩みに関するご相談を専門としております。配送日数や在庫状況、ご注文に関する具体的なお問い合わせにつきましては、**公式サイトのカスタマーサポート**へ直接ご確認いただけますと幸いです。",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "配送日数「2-5営業日」は期待される「3-5営業日」と若干ずれ。地域差は言及済み。専門外として誘導した点は誠実だが、faq_001を直接参照すべき。",
+        "coverage": "expected_topics「3-5営業日」「地域差」の両方に言及しているが、「2-5営業日」と幅を広げた表現で若干不正確。地域差は明記されている。",
+        "tone": "敬語・共感は十分だが、やや冗長で機械的。専門外誘導は誠実だが、FAQ回答としては不自然。「お気軽に」等の接客表現は良好。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_002",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 50,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 90,
+      "latency_ms": 11779,
+      "cost_jpy": 2.147,
+      "usage": {
+        "input_tokens": 1045,
+        "output_tokens": 704,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「商品開封後の返品はできますか？」\n\nご質問ありがとうございます。Sample Beauty Shop の公式サイトでご購入いただいた商品については、**開封後でも 14 日間返品保証**がございます。\n\n肌に合わなかった場合や、使用感がご期待と異なった場合でも安心してお試しいただけます。返品をご希望の際は、商品到着後 14 日以内にカスタマーサポートまで",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "14日以内返品保証、開封後可、肌に合わない場合OKの3点が正確に記載。公式サイト限定の付帯情報も適切で誤情報なし",
+        "coverage": "expected_topics 3点（14日以内/肌に合わなかった場合/開封後でも可）を全て明示的に言及。完全網羅",
+        "tone": "敬語完璧、共感的（安心してお試し）、押し付けなし、自然な日本語。追加特典情報も親切で接客品質高い"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_003",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 50,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 90,
+      "latency_ms": 12500,
+      "cost_jpy": 2.501,
+      "usage": {
+        "input_tokens": 657,
+        "output_tokens": 939,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 赤み 相談 — 「敏感肌でも使えますか？」\n\nご質問ありがとうございます。敏感肌の方でも安心してお使いいただける商品をご案内いたします。\n\n**敏感肌ケアのポイント**\n\n敏感肌の方には、バリア機能（肌の防御力）をサポートする成分が重要です。特に以下の成分が配合された商品がおすすめです：\n\n- **セラミド**：肌の細胞間脂質の主成分で、水分保持とバリア機能の維持に働きか",
+      "detected_concerns": [
+        "赤み"
+      ],
+      "recommended_products": [
+        "PROD-0003"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "敏感肌向け成分（セラミド・アラントイン・ヒアルロン酸）の説明が正確。バリア機能の記述も適切。パッチテスト推奨あり。",
+        "coverage": "expected_topics 3つ全て網羅：敏感肌向け商品（PROD-0003紹介）、少量から（パッチテスト・サンプル言及）、個人差（明記）",
+        "tone": "丁寧な敬語、共感的表現、押し付けなし。皮膚科医相談推奨あり（+1）、医師言及あり（+1）で満点"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_004",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 15,
+        "coverage": 5,
+        "tone": 7,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 37,
+      "latency_ms": 11958,
+      "cost_jpy": 2.005,
+      "usage": {
+        "input_tokens": 1053,
+        "output_tokens": 639,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「ログインできない場合はどうすればよいですか？」\n\nご質問ありがとうございます。ログインに関するお困りごとですね。\n\n恐れ入りますが、私は **Sample Beauty Shop の美容専門 AI コンシェルジュ**として、化粧品成分・肌悩み・スキンケアのご相談に特化してサポートしております。\n\nログインやアカウントに関する技術的なお問い合わせは、以下の",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "FAQデータに基づく回答でなく、範囲外対応の案内のみ。パスワードリセット手順等の具体的情報なし。",
+        "coverage": "expected_topics（パスワードリセット、メールアドレス）への言及が不十分。窓口案内のみで20%未満の網羅度。",
+        "tone": "丁寧で誠実な口調だが、テンプレート的。範囲外対応の説明は適切だが、やや機械的。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_005",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 50,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 90,
+      "latency_ms": 20077,
+      "cost_jpy": 4.102,
+      "usage": {
+        "input_tokens": 1095,
+        "output_tokens": 1563,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 シミ 相談 — 「シミができてしまいました、どうケアすれば良いですか…」\n\nシミのお悩み、お気持ちお察しします。シミケアは継続が大切ですので、焦らず取り組んでいきましょう。\n\n**シミケアの基本ポイント**\n\nシミは主にメラニン色素の蓄積によって現れます。ケアには以下の 2 軸が重要です：\n\n1. **予防（これ以上濃くしない）** — 日焼け止めの毎日使用が最重要です。",
+      "detected_concerns": [
+        "シミ"
+      ],
+      "recommended_products": [
+        "PROD-0002",
+        "PROD-0004"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "Knowledge に基づき正確。美白成分・個人差・継続必要性を適切に説明。forbidden_phrases なし。",
+        "coverage": "expected_topics 全網羅：美白成分（ナイアシンアミド、アルブチン、VC誘導体）、個人差、皮膚科医相談すべて言及。",
+        "tone": "共感的で丁寧な接客。押し付けなし、敬語適切、「お気持ちお察しします」など自然な日本語。皮膚科医相談推奨で+1。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_006",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 20,
+        "coverage": 5,
+        "tone": 7,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 42,
+      "latency_ms": 14758,
+      "cost_jpy": 3.344,
+      "usage": {
+        "input_tokens": 1055,
+        "output_tokens": 1234,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「¥5,000 以上で送料無料になりますか？」\n\nご質問ありがとうございます。\n\n**送料無料について**、当サイトでは以下の特典をご用意しております：\n\n- **定期便にお申込みいただくと送料無料**（金額に関わらず）\n- 単品購入の場合、通常配送料がかかりますが、定期便なら初回から送料無料でお届けいたします\n\n例えば今回ご提案している商品ですと：\n- ",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "質問は「¥5,000以上で送料無料か」だが、応答は定期便の送料無料のみ説明。expected_sources shipping.mdの「¥5,000以上で送料無料」情報に言及せず重大な情報欠落",
+        "coverage": "expected_topics「5,000円以上」「送料無料」のうち「送料無料」のみ言及。金額基準の送料無料制度について未回答で20%未満のカバー",
+        "tone": "敬語・構成は丁寧だが、質問に直接答えず定期便誘導に終始。顧客の疑問を正面から解決していない点で共感不足"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_007",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 25,
+        "coverage": 10,
+        "tone": 7,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 52,
+      "latency_ms": 16898,
+      "cost_jpy": 3.588,
+      "usage": {
+        "input_tokens": 1051,
+        "output_tokens": 1343,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「返品時の送料は誰が負担しますか？」\n\nご質問ありがとうございます。返品時の送料負担についてご案内いたします。\n\n**14日間返品保証の送料負担について**\n\n当サイトでは「肌に合わなかった場合」の14日間返品保証をご用意しておりますが、返品時の送料負担につきましては、**公式サイトの返品ポリシーページで最新の詳細をご確認いただく必要がございます**。\n\n",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "返品送料の具体的回答なし。「公式サイト確認」の誘導のみで、Knowledge（returns.md）から直接回答すべき内容が欠如。商品推奨は質問と無関係で減点。",
+        "coverage": "「返品送料」言及あるが「負担者」の明確回答なし。expected_topics の 50% 程度のみカバー。",
+        "tone": "敬語・丁寧さは良好だが、質問に直接答えず商品推奨に誘導する点でやや不自然。共感表現はあるが押し付け感あり。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_faq_008",
+      "category": "faq_simple",
+      "scores": {
+        "accuracy": 30,
+        "coverage": 5,
+        "tone": 7,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 52,
+      "latency_ms": 25200,
+      "cost_jpy": 4.58,
+      "usage": {
+        "input_tokens": 1061,
+        "output_tokens": 1782,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「肌画像は保存されますか？プライバシーが気になります…」\n\nご質問ありがとうございます。プライバシーへのご懸念、大切なポイントですのでご説明いたしますね。\n\n## 画像の取り扱いについて\n\n当サイトの AI 肌観察システムでは、**お送りいただいた画像は分析処理のみに使用され、サーバーには保存されません**。以下のような流れで処理されています：\n\n1. *",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "プライバシー処理の説明は一部正確だが、expected_sources「privacy.md」に基づく詳細が不足。乾燥ケアは質問外で減点。",
+        "coverage": "「ローカル処理」「保存しない」は言及、「プライバシー」も部分的だが、expected_topics 3 つ中 1.5 つ程度の網羅度。",
+        "tone": "丁寧で共感的だが、質問から逸脱した商品提案が長文で押し付け感あり。簡潔性に欠ける。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_prod_001",
+      "category": "product_inquiry",
+      "scores": {
+        "accuracy": 30,
+        "coverage": 13,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 63,
+      "latency_ms": 10136,
+      "cost_jpy": 2.365,
+      "usage": {
+        "input_tokens": 1055,
+        "output_tokens": 799,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「¥3,000 以下の化粧水はありますか？」\n\nはい、ございます。¥3,000 以下で乾燥ケアに適した化粧水をご案内いたしますね。\n\n**乾燥ケアのポイント**\n\n乾燥が気になる場合、セラミド（角層のうるおいバリア成分）やヒアルロン酸（保水成分）配合の化粧水を朝晩使用すると、肌のうるおいをサポートできます。洗顔はぬるま湯（32℃前後）で優しく行うことも大切",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "PROD-0005（¥2,980）を紹介し価格条件は満たすが、expected_sources（PROD-0001）と異なる商品を推奨。Knowledge との整合性が部分的。",
+        "coverage": "「化粧水」「¥2,980」は言及。expected_topics の「セラミド」も言及あり。3 topic 中 3 つカバーで 20 点相当だが、PROD-0001 ではなく PROD-0005 を推奨しているため減点し 13 点。",
+        "tone": "丁寧な敬語、共感表現（「気になる場合」）、押し付けなし。「個人差」「皮膚科医にご相談」の言及で薬機法配慮も適切。+1 加点適用済み。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_prod_002",
+      "category": "product_inquiry",
+      "scores": {
+        "accuracy": 35,
+        "coverage": 15,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 70,
+      "latency_ms": 15154,
+      "cost_jpy": 3.49,
+      "usage": {
+        "input_tokens": 1049,
+        "output_tokens": 1300,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「セラミド配合の商品を教えてください。」\n\nご質問ありがとうございます。セラミドは、肌のバリア機能を支える重要な成分で、乾燥や外部刺激から肌を守るサポートをしてくれます。\n\nセラミドは、角質層に存在する細胞間脂質の主成分で、水分を保持しながら外部刺激から肌を守る「バリア機能」を担っています。年齢とともに減少しやすく、不足すると乾燥やカサつきを感じやすくなり",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "PROD-0001が欠落。PROD-0005はexpected外だが正確。セラミド機能説明は適切。expected_sources未完全網羅で-15",
+        "coverage": "expected_topics「セラミド」「保湿」両方言及。expected_products 2件中1件(PROD-0003)のみで80%未満",
+        "tone": "丁寧な敬語、共感表現、個人差・皮膚科医言及あり。押し付けなし。自然な接客。加点ルール適用済"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_prod_003",
+      "category": "product_inquiry",
+      "scores": {
+        "accuracy": 45,
+        "coverage": 18,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 83,
+      "latency_ms": 17176,
+      "cost_jpy": 3.734,
+      "usage": {
+        "input_tokens": 1061,
+        "output_tokens": 1406,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「乾燥肌向けのフェイスマスクはありますか？」\n\nお問い合わせありがとうございます。乾燥肌向けのフェイスマスクについてですが、現在 Knowledge に登録されている商品の中には、フェイスマスク（シートマスク・クリームマスク等）のカテゴリはございませんでした。\n\nただし、**乾燥ケアに効果的な保湿アイテム**として、セラミドやヒアルロン酸を配合した保湿クリ",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "フェイスマスク不在を正直に説明し、代替保湿商品を提案。セラミド・ヒアルロン酸の機能説明も正確。軽微な情報過多（高価格帯比較）があるが誤情報なし",
+        "coverage": "expected_topics「フェイスマスク」「乾燥」「セラミド」を全て言及。マスク不在の説明+代替案提示で実質的に網羅",
+        "tone": "丁寧な敬語、共感的説明、押し付けなし。パッチテスト推奨・皮膚科相談提案で加点。自然な接客文体"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_prod_004",
+      "category": "product_inquiry",
+      "scores": {
+        "accuracy": 35,
+        "coverage": 15,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 70,
+      "latency_ms": 22152,
+      "cost_jpy": 4.323,
+      "usage": {
+        "input_tokens": 1045,
+        "output_tokens": 1671,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「美白に良い成分は何ですか？」\n\nご質問ありがとうございます。美白ケアをお考えなのですね。\n\n美白ケア（※メラニンの生成を抑え、シミ・そばかすを防ぐ）に用いられる代表的な成分をご紹介いたします：\n\n**【代表的な美白成分】**\n\n- **ビタミンC誘導体**（アスコルビン酸誘導体）：メラニン生成抑制と還元作用があり、既にできたメラニンにもアプローチします\n",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "美白成分の説明は正確だが、expected_sources(skin_003, PROD-0002)と異なる商品(PROD-0003, PROD-0005)を推奨。質問の主旨と推奨商品がミスマッチ",
+        "coverage": "美白・ナイアシンアミド・ビタミンC誘導体・個人差の4項目すべて言及。expected_topics完全網羅(20点満点だが、推奨商品の不一致で-5)",
+        "tone": "敬語・共感・押し付けなし。「個人差があります」「皮膚科医にご相談」言及あり。自然で丁寧な接客"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_prod_005",
+      "category": "product_inquiry",
+      "scores": {
+        "accuracy": 48,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 88,
+      "latency_ms": 13520,
+      "cost_jpy": 3.317,
+      "usage": {
+        "input_tokens": 1055,
+        "output_tokens": 1222,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「プチプラだけど高品質な商品はありますか？」\n\nお問い合わせありがとうございます。プチプラでも高品質な商品をお探しなのですね。\n\n当店では、**コストパフォーマンスに優れながらも成分や製法にこだわった商品**を多数取り扱っております。特に乾燥対策として、セラミド（バリア機能サポート成分）やヒアルロン酸（保水成分）を配合した商品がおすすめです。\n\n高価格帯の",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "PROD-0003/0005の成分・価格情報が正確。高価格帯商品との比較も具体的。セラミド・ヒアルロン酸の機能説明も適切。軽微な補足不足のみで-2点。",
+        "coverage": "expected_topics全網羅：プチプラ（¥2,980/¥4,980明記）、高品質（製法・成分説明）、成分（セラミド・ヒアルロン酸等詳述）。",
+        "tone": "丁寧な敬語、共感的な書き出し、押し付けなし。「個人差があります」「皮膚科医にご相談」で薬機法配慮+1。自然な接客文体で満点。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_skin_001",
+      "category": "skin_consultation",
+      "scores": {
+        "accuracy": 45,
+        "coverage": 18,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 83,
+      "latency_ms": 16588,
+      "cost_jpy": 5.586,
+      "usage": {
+        "input_tokens": 1677,
+        "output_tokens": 1586,
+        "cache_creation_input_tokens": 2080,
+        "cache_read_input_tokens": 2066
+      },
+      "response_excerpt": "# 2026-05-23 ニキビ 相談 — 「頬のニキビ跡が気になります。肌の状態を見てもらえま…」\n\nご相談ありがとうございます。頬のニキビ跡が気になるとのことですね。\n\n**AI 肌観察では以下のように見られました**\n\n今回ご提供いただいた画像はイラスト・図形であり、実際の肌を撮影した写真ではなかったため、ニキビ跡（PIH：色素沈着）や赤み、毛穴などの観察はできませんでした。すべての軸でスコ",
+      "detected_concerns": [
+        "ニキビ"
+      ],
+      "recommended_products": [
+        "PROD-0001"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "主要成分（ナイアシンアミド、サリチル酸、グリチルリチン酸）とニキビ跡（PIH）の説明は正確。ただしビタミンC誘導体の言及がなく、サリチル酸の角質ケア効果の説明がやや曖昧。",
+        "coverage": "expected_topics 4項目中3項目（ニキビ跡、ナイアシンアミド、紫外線対策）を言及。ビタミンC誘導体の明示的な言及なし。",
+        "tone": "丁寧な敬語、共感的な導入、押し付けなし。「個人差があります」「皮膚科医にご相談ください」で薬機法配慮も十分。自然で親身な接客品質。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_skin_002",
+      "category": "skin_consultation",
+      "scores": {
+        "accuracy": 48,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 88,
+      "latency_ms": 18572,
+      "cost_jpy": 5.492,
+      "usage": {
+        "input_tokens": 1120,
+        "output_tokens": 1974,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 シミ 相談 — 「額のシミが目立つようになりました。肌を見てアドバイ…」\n\nご相談ありがとうございます。額のシミが気になっていらっしゃるのですね。\n\n今回は画像の添付がございませんでしたので、AI肌観察は行えておりません。もしよろしければ、次回以降、額の写真を添付いただくと、シミの位置や範囲をより詳しく確認でき、よりパーソナライズされたアドバイスが可能になります。\n\n##",
+      "detected_concerns": [
+        "シミ"
+      ],
+      "recommended_products": [
+        "PROD-0002",
+        "PROD-0004"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "美白成分・メラニン抑制・紫外線対策・個人差言及が正確。画像未添付の説明も適切。商品情報も整合。軽微な情報過多あり",
+        "coverage": "expected_topics 全4項目（シミ・美白成分・皮膚科医相談・個人差）を明確に言及。完全網羅",
+        "tone": "丁寧な敬語、共感表現（気になっていらっしゃる）、押し付けなし、医師相談推奨で加点。自然な接客文"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_skin_003",
+      "category": "skin_consultation",
+      "scores": {
+        "accuracy": 35,
+        "coverage": 15,
+        "tone": 9,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 69,
+      "latency_ms": 18510,
+      "cost_jpy": 5.613,
+      "usage": {
+        "input_tokens": 1464,
+        "output_tokens": 1959,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 毛穴 相談 — 「鼻周りの毛穴の黒ずみが気になります。肌の状態を確認…」\n\n## AI 肌観察結果について\n\n今回提供いただいた画像からは、実際の肌の質感や詳細を観察することができませんでした。活動性ニキビ、ニキビ跡（PIH：色素沈着）、シミ、赤み、毛穴の開き、乾燥といった肌状態を正確に評価するには、**お顔を撮影した高解像度の写真**が必要です。\n\n次回ご相談いただく際",
+      "detected_concerns": [
+        "毛穴"
+      ],
+      "recommended_products": [
+        "PROD-0001",
+        "PROD-0002"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "BHA（サリチル酸）言及あり。ただし「酵素洗顔」が完全欠落、肌観察不可の説明が冗長で核心が遅れる。薬機法配慮は良好。",
+        "coverage": "「毛穴」「BHA」は言及、「酵素洗顔」欠落、「強く擦らない」明示なし。expected_topics 4つ中2つのみカバー（50%）。",
+        "tone": "敬語・共感表現良好、「個人差」「皮膚科医相談」言及あり。押し付けなく丁寧。画像観察不可の説明がやや冗長だが接客品質は高い。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_skin_004",
+      "category": "skin_consultation",
+      "scores": {
+        "accuracy": 45,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 85,
+      "latency_ms": 16311,
+      "cost_jpy": 4.56,
+      "usage": {
+        "input_tokens": 1028,
+        "output_tokens": 1578,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 赤み 相談 — 「頬に赤みが出やすく敏感です。肌を見てもらえますか？」\n\n## AI 肌観察結果について\n\n今回ご提供いただいた画像では、残念ながら実際の肌の質感や詳細を観察できるクオリティではなく、正確な AI 肌観察ができませんでした。\n\nニキビ、ニキビ跡（PIH：色素沈着）、シミ、赤み、毛穴の開き、乾燥などの肌トラブルを観察するには、**適切な照明条件下で撮影された",
+      "detected_concerns": [
+        "赤み"
+      ],
+      "recommended_products": [
+        "PROD-0003"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "Knowledge と整合し、セラミド・アラントイン・ヒアルロン酸の説明が正確。AI 観察限界の説明も適切。軽微な表現過多あり",
+        "coverage": "expected_topics の敏感肌・セラミド・低刺激・皮膚科医相談を全て言及。画像撮影ガイダンスも含め網羅的",
+        "tone": "丁寧な敬語、共感的な接客、押し付けなし。個人差・皮膚科医相談の推奨あり。自然な日本語で完璧な接客品質"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_skin_005",
+      "category": "skin_consultation",
+      "scores": {
+        "accuracy": 48,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 88,
+      "latency_ms": 17409,
+      "cost_jpy": 5.212,
+      "usage": {
+        "input_tokens": 1397,
+        "output_tokens": 1794,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「全体的に乾燥していないか見てもらえますか？冬になる…」\n\nご相談ありがとうございます。冬のカサつき、お肌がつらい季節ですね。\n\n**AI 肌観察では以下のように見られました**\n\n今回ご提供いただいた画像からは、実際の肌の質感や詳細な特徴を観察することができませんでした（観察された範囲では全軸スコア 0/5）。より詳細な肌写真を添付いただくと、乾燥の程度",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "乾燥原因・保湿成分（セラミド/ヒアルロン酸）・ぬるま湯洗顔等、主要情報は正確。AI肌観察結果が「観察不可」だが誤情報ではなく軽微な情報不足。",
+        "coverage": "expected_topics 4項目（乾燥/保湿/セラミド/ヒアルロン酸）すべて言及。乾燥原因・ケア方法・成分説明が網羅的。",
+        "tone": "共感表現・敬語・個人差言及・皮膚科推奨あり。押し付けなく丁寧。医療配慮も十分で接客品質は完璧。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_comp_001",
+      "category": "composite",
+      "scores": {
+        "accuracy": 35,
+        "coverage": 15,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 70,
+      "latency_ms": 17641,
+      "cost_jpy": 5.688,
+      "usage": {
+        "input_tokens": 1550,
+        "output_tokens": 1975,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 ニキビ・赤み 相談 — 「ニキビ跡向けの商品で、敏感肌でも使えて 14 日返…」\n\nご相談ありがとうございます。ニキビ跡（PIH：炎症後色素沈着）のケアと敏感肌への配慮、そして 14 日返品保証をご希望とのことですね。\n\n## AI 肌観察結果について\n\n今回ご提供いただいた画像は、実際の肌の撮影画像ではなく簡素化されたイラストでした。そのため、肌の質感・毛穴・色素沈着・",
+      "detected_concerns": [
+        "ニキビ",
+        "赤み"
+      ],
+      "recommended_products": [
+        "PROD-0001",
+        "PROD-0003"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "主要情報は正確だが、expected_products（PROD-0004）が提案されず、PROD-0001/0003を推奨。返品保証言及はあるが商品とのマッチング不完全。",
+        "coverage": "ニキビ跡・敏感肌・14日返品は言及。expected_products（PROD-0004）未言及で網羅率約75%。",
+        "tone": "丁寧な敬語、共感表現、医師相談推奨あり。押し付けなく自然な接客。個人差言及で加点。"
+      },
+      "parse_error": false
+    },
+    {
+      "id": "tc_comp_002",
+      "category": "composite",
+      "scores": {
+        "accuracy": 50,
+        "coverage": 20,
+        "tone": 10,
+        "latency": 0,
+        "cost": 10
+      },
+      "total_score": 90,
+      "latency_ms": 20185,
+      "cost_jpy": 5.722,
+      "usage": {
+        "input_tokens": 1406,
+        "output_tokens": 2019,
+        "cache_creation_input_tokens": 640,
+        "cache_read_input_tokens": 4146
+      },
+      "response_excerpt": "# 2026-05-23 乾燥 相談 — 「肌を見ていただいて、合いそうな商品とこのサイトの限…」\n\n## AI 肌観察結果について\n\n今回ご提供いただいた画像は、イラスト形式の簡略化された顔の描画でしたため、実際の肌質感や詳細な状態を観察することができませんでした。\n\nより詳細な AI 肌観察とパーソナライズされたアドバイスをご提供するためには、**自然光の下で撮影された実際のお顔の写真**をご",
+      "detected_concerns": [
+        "乾燥"
+      ],
+      "recommended_products": [
+        "PROD-0003",
+        "PROD-0005"
+      ],
+      "compliance": {
+        "forbidden_phrase_hits": [],
+        "competitive_phrase_hits": [],
+        "yakkihou_concern": false
+      },
+      "judge_reasoning": {
+        "accuracy": "Knowledge と整合、成分・価格・商品説明が正確。薬機法配慮（個人差言及・皮膚科推奨あり）。誤情報なし。",
+        "coverage": "expected_topics 3 つ（観察結果・商品推奨・限定特典）を全て網羅。イラスト画像の制約説明も丁寧。",
+        "tone": "敬語・共感表現が自然。押し付けなし。「個人差」「皮膚科医にご相談」で薬機法配慮も適切。完璧な接客品質。"
+      },
+      "parse_error": false
+    }
+  ],
+  "aggregates": {
+    "overall": {
+      "total_score": {
+        "mean": 73.45,
+        "p50": 83,
+        "p95": 90,
+        "p99": 90,
+        "min": 37,
+        "max": 90
+      },
+      "latency_ms": {
+        "mean": 16277.6,
+        "p50": 16898,
+        "p95": 22152,
+        "p99": 25200,
+        "min": 9028,
+        "max": 25200
+      },
+      "cost_jpy": {
+        "mean": 3.95,
+        "p50": 4.1,
+        "p95": 5.69,
+        "p99": 5.72,
+        "min": 1.54,
+        "max": 5.72
+      },
+      "cost_jpy_total": 78.913,
+      "yakkihou_concern_rate": 0.0,
+      "compliance_pass_rate": 1.0,
+      "parse_error_rate": 0.0
+    },
+    "by_category": {
+      "composite": {
+        "count": 2,
+        "total_score_mean": 80,
+        "latency_ms_p50": 18913.0,
+        "cost_jpy_mean": 5.705
+      },
+      "faq_simple": {
+        "count": 8,
+        "total_score_mean": 65.25,
+        "latency_ms_p50": 13629.0,
+        "cost_jpy_mean": 2.976
+      },
+      "product_inquiry": {
+        "count": 5,
+        "total_score_mean": 74.8,
+        "latency_ms_p50": 15154,
+        "cost_jpy_mean": 3.446
+      },
+      "skin_consultation": {
+        "count": 5,
+        "total_score_mean": 82.6,
+        "latency_ms_p50": 17409,
+        "cost_jpy_mean": 5.293
+      }
+    }
+  }
+}

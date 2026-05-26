@@ -45,9 +45,9 @@ jobs:
                   sys.exit(1)
           EOF
 
-      - name: 競業避止 + 薬機法 grep（データ + 公開ドキュメントのみ対象）
+      - name: 競業避止 + 薬機法 grep（データ + 公開ドキュメント + test_cases.yaml）
         # コード（py/yml）には NG ワードを「禁止リストとして」記述する場合があるため対象外
-        # 検査対象は実際にユーザーに見える「データ」と「公開ドキュメント」
+        # 検査対象は実際にユーザーに見える「データ」と「公開ドキュメント」と「評価ケース」
         run: |
           FAIL=0
           # data/ 配下のサンプルデータ
@@ -62,8 +62,13 @@ jobs:
               FAIL=1
             fi
           done
+          # 評価ケース YAML（test_cases.yaml には forbidden_phrases で「治る」「治療」等を「除外語彙」として記載するため、競業避止のみチェック）
+          if [ -f evaluation/test_cases.yaml ] && grep -Ei "(toyota|automotive|autonomous|vehicle|モビリティ|自動運転|ロボティクス)" evaluation/test_cases.yaml 2>/dev/null; then
+            echo "::error::evaluation/test_cases.yaml に競業避止 NG ワードが検出されました"
+            FAIL=1
+          fi
           if [ "$FAIL" -eq 0 ]; then
-            echo "✅ data/ + 公開ドキュメントに禁止語彙ゼロ"
+            echo "✅ data/ + 公開ドキュメント + test_cases.yaml に禁止語彙ゼロ"
           else
             exit 1
           fi
@@ -76,3 +81,57 @@ jobs:
           # API key 不要のドライランで動作確認
           python scripts/generate_sample_data.py --no-claude --faq-count 3 --order-count 3 --dry-run || true
           echo "✅ Smoke test 完了"
+
+  evaluate-smoke:
+    runs-on: ubuntu-latest
+    needs: lint-and-smoke
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install deps
+        run: pip install --upgrade pip && pip install anthropic python-dotenv pyyaml pillow
+      - name: Smoke evaluation (5 cases, A 段階)
+        if: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python scripts/evaluate.py --mode direct --smoke --output /tmp/smoke.json
+          python -c "
+          import json, sys
+          d = json.load(open('/tmp/smoke.json'))
+          mean = d['aggregates']['overall']['total_score']['mean']
+          comp = d['aggregates']['overall']['compliance_pass_rate']
+          print(f'smoke total_score_mean = {mean}, compliance_pass_rate = {comp}')
+          assert mean >= 50, f'smoke quality below threshold: {mean} < 50'
+          assert comp == 1.0, f'compliance failed: {comp}'
+          "
+      - name: Skip notice (fork PR / no API key)
+        if: ${{ secrets.ANTHROPIC_API_KEY == '' }}
+        run: echo "ANTHROPIC_API_KEY not set — evaluation skipped (OK for fork PRs)"
+
+  evaluate-full:
+    runs-on: ubuntu-latest
+    needs: lint-and-smoke
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install deps
+        run: pip install --upgrade pip && pip install anthropic python-dotenv pyyaml pillow
+      - name: Full evaluation (20 cases) + regression check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python scripts/evaluate.py --mode direct --limit 20 --output /tmp/current.json
+          python scripts/check_regression.py \
+            --baseline evaluation/results/baseline_2026-05.json \
+            --current /tmp/current.json \
+            --warn-threshold -5 \
+            --fail-threshold -15

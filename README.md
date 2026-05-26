@@ -1,146 +1,155 @@
 # Beauty AI Customer Support Template
 
-> **Production-ready マルチモーダル AI カスタマーサポート テンプレ for 化粧品 EC・美容医療・ヘルスケア D2C**
-> Built with Anthropic Claude API (Sonnet 4.5 vision) + Dify + LangChain.
-> **CVPR Workshop 2025 採択者による実装**。Fork → `make up` → 1時間で動くデモ。
+> **化粧品 EC・美容医療クリニック・ヘルスケア D2C 向け、AI カスタマーサポートのテンプレート**
+> Claude（Anthropic 社の AI、文章 + 画像の両方扱える）+ Dify（ノーコード AI 開発ツール）+ LangChain で構築。
+> CVPR Workshop 2025（コンピュータビジョン国際会議）採択者が実装。
+> Fork して `make up` するだけで、1 時間で動くデモが立ち上がります。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dify](https://img.shields.io/badge/Dify-1.x-blue)](https://dify.ai/)
 [![Claude](https://img.shields.io/badge/Claude-Sonnet_4.5_vision-purple)](https://claude.com/)
-[![CI](https://github.com/aiops-studio/cs-rag-template/actions/workflows/ci.yml/badge.svg)](https://github.com/aiops-studio/cs-rag-template/actions)
+[![CI](https://github.com/makinestai/cs-rag-template/actions/workflows/ci.yml/badge.svg)](https://github.com/makinestai/cs-rag-template/actions)
 
 ---
 
-## What's included
+## このテンプレートに含まれるもの
 
-- ✅ **Working Dify workflow**（importable `.yml`、5 ステップ：意図分類 → Knowledge 検索 × 3 + 肌画像観察 → 薬機法配慮応答）
-- ✅ **AI 肌観察パイプライン**（Claude Sonnet 4.5 vision、5 軸：ニキビ・シミ・赤み・毛穴・乾燥）
-- ✅ **サンプルデータ**：化粧品 FAQ 50 + 商品 30 + 肌悩み相談 20 + ポリシー 3（**全部架空・個人情報ゼロ**）
-- ✅ **One-shot data ingestion**：`make ingest` で Knowledge に投入
-- ✅ **Evaluation harness**：promptfoo + 20 テストケース（FAQ 8 + 商品 5 + 肌診断 5 + 複合 2）
-- ✅ **Performance benchmarks**：latency / accuracy / cost 実測
-- ✅ **薬機法・個人情報・医療行為禁止対応**：System Prompt で必須化、`docs/legal_notices.md` 参照
-- ✅ **Customization guide** for your data
+- ✅ **動く Dify ワークフロー**（インポート用の `.yml` 同梱、5 ステップで構成：質問の意図を判別 → 知識検索 3 種 + 肌画像の観察 → 薬機法に配慮した応答）
+- ✅ **AI による肌の観察機能**（Claude Sonnet 4.5 の画像認識を使い、**6 つの観点**で評価：ニキビ / ニキビ跡 / シミ / 赤み / 毛穴 / 乾燥）
+- ✅ **サンプルデータ**（架空の化粧品 FAQ 5 件 + 商品 5 件 + 肌悩み相談 6 件 + ポリシー 3 件。**個人情報ゼロ**、Faker ライブラリで自動生成）
+- ✅ **データを一括で投入する仕組み**（`make ingest` で、サンプルデータを Dify の知識ベースに登録）
+- ✅ **品質評価の仕組み**（自前の Python スクリプト + **20 件のテストケース**：FAQ 8 / 商品 5 / 肌診断 5 / 複合 2）+ Claude Sonnet 4.5 が採点役 + 再利用機能（Prompt Caching）でコスト削減
+- ✅ **2 段階の評価**（A：プロト本体を直接呼ぶ / B：Dify 経由で測る）
+- ✅ **薬機法・個人情報・医療行為禁止に対応**（システムプロンプトで規制、詳細は [`docs/legal_notices.md`](docs/legal_notices.md) を参照）
+- ✅ **自社データへの差し替えガイド** 同梱
 
 ---
 
-## ⚠️ Important Disclaimers
+## ⚠️ 重要な注意事項
 
-> このテンプレは **化粧品 EC・美容医療クリニック・ヘルスケア D2C** 向けのカスタマーサポート参考実装です。**医療診断を目的としていません**。
+> このテンプレートは **化粧品 EC・美容医療クリニック・ヘルスケア D2C** 向けのカスタマーサポートの参考実装です。**医療的な診断を目的としていません**。
 >
-> - 「診断」ではなく「観察」「ケアの参考」として位置付けています
-> - 効能効果の断定（「治る」「治療」等）は行いません
+> - 「診断」ではなく「観察」「お手入れの参考」と位置づけています
+> - 効果効能の断定（「治る」「治療」など）は行いません
 > - 深刻な肌トラブルは皮膚科医にご相談ください
-> - 商用デプロイ前に [`docs/legal_notices.md`](docs/legal_notices.md) を**必読**
+> - 商用での導入前に [`docs/legal_notices.md`](docs/legal_notices.md) を **必ず読んでください**
 
 ---
 
-## Quick Start
+## 動かし方（クイックスタート）
 
 ```bash
-# 1. Clone
-git clone https://github.com/aiops-studio/cs-rag-template
+# 1. リポジトリを取得
+git clone https://github.com/makinestai/cs-rag-template
 cd cs-rag-template
 
-# 2. Configure
+# 2. 環境変数を設定
 cp .env.example .env
-# Edit .env: add ANTHROPIC_API_KEY (and DIFY_API_KEY)
+# .env を編集：ANTHROPIC_API_KEY と DIFY_API_KEY を記入
 
-# 3. Start
+# 3. 起動
 make up
-# Wait ~5 min for Dify + サンプルデータ ingestion
+# Dify の起動 + サンプルデータの投入で約 5 分待ちます
 
-# 4. Open
+# 4. ブラウザで開く
 open http://localhost
-# Login, import dify/workflow.yml, run chat
+# ログイン → dify/workflow.yml をインポート → チャット試行
 ```
 
-API key なしで雰囲気を試したい場合：
+API キーなしで雰囲気だけ試したい場合：
+
 ```bash
 python scripts/generate_sample_data.py --no-claude --faq-count 30 --product-count 20
-# API ¥0、テンプレベースで生成
+# AI API を使わずテンプレートだけで生成。コスト ¥0
 ```
 
 ---
 
-## Architecture
+## 全体の流れ（アーキテクチャ）
 
-詳細：[`docs/architecture.md`](docs/architecture.md)
+詳しい説明は [`docs/architecture.md`](docs/architecture.md) を参照。
 
 ```
-ユーザー入力（質問テキスト + 任意で肌画像）
+ユーザーの入力（質問テキスト + 任意で肌画像）
    ↓
-意図分類（FAQ / 商品問い合わせ / 肌悩み相談 / 複合）
+質問の意図を判別（FAQ / 商品問い合わせ / 肌悩み相談 / 複合）
    ↓
-┌─ Knowledge 検索 × 3（FAQ / Products / Skin Concerns / Policies）
-└─ AI 肌観察（画像あり時のみ、Claude Sonnet 4.5 vision、5 軸スコア）
+┌─ 知識検索（FAQ / 商品 / 肌悩み / ポリシーの 4 種類）
+└─ AI による肌の観察（画像があるときのみ、Claude Sonnet 4.5 で 6 軸スコア + 位置情報）
    ↓
-Claude Sonnet 4.5（薬機法配慮 SYSTEM_PROMPT で応答 + 引用付与）
+Claude Sonnet 4.5 が、薬機法に配慮した応答を組み立てる（出典付き）
    ↓
-応答（出典 + 医師相談推奨が必要時）
+応答（出典を明記、必要なら医師相談を促す）
 ```
 
 ---
 
-## Evaluation Results
+## 評価結果
 
-| Metric | Value | Test Cases |
+20 件のテスト質問で実際に測った結果です（2026-05-23、プロト本体を直接呼ぶ A 段階、Claude Sonnet 4.5 使用）。
+
+| 指標 | 実測値 | 件数 |
 |---|---|---|
-| Average latency | TBD ms | 20 |
-| Accuracy (5-axis rubric) | TBD / 100 | 20 |
-| Cost per request | ¥TBD | 20 |
-| Cost per 1,000 requests | ¥TBD | – |
-| 薬機法 NG ワード検出率 | TBD% | 20 |
+| 真ん中の応答時間 | **16.9 秒** | 20 |
+| 遅めの応答時間（上位 5%） | 22.2 秒 | 20 |
+| 質の評価（100 点満点、5 観点で採点）| **平均 73.45 / 中央値 83** | 20 |
+| 1 件あたりのコスト | **¥3.95** | 20 |
+| 1,000 件あたりのコスト換算 | **¥3,950** | – |
+| 薬機法 NG ワードの検出率 | **0%** | 20 |
+| 競業避止 NG ワードの検出率 | **0%** | 20 |
+| 法令遵守の合格率 | **100%** | 20 |
 
-詳細：[`docs/benchmarks.md`](docs/benchmarks.md)
+> **応答時間について**：現在のプロト構成だと、画像観察 + 検索 + 応答生成を順番にやるため合計 10 秒を超えます。本番構成（Dify + ストリーミング配信）では真ん中の応答時間が 3〜5 秒程度になる見込みです（v1.1 で計測します）。
 
----
-
-## Customization for your data
-
-3 ステップで自社データに置換：
-
-1. `data/sample_faqs.jsonl` → 自社 FAQ に置換
-2. `data/sample_products.jsonl` → 自社商品 DB から export
-3. `data/sample_skin_concerns.jsonl` → 自社の肌悩み × 商品マッピングに置換
-
-`make ingest` で再投入。詳細：[`docs/customization.md`](docs/customization.md)
+詳しい解説：[`docs/benchmarks.md`](docs/benchmarks.md) / 生データ：[`evaluation/results/baseline_2026-05.json`](evaluation/results/baseline_2026-05.json)
 
 ---
 
-## Industry Use Cases
+## 自社のデータに差し替える方法
+
+3 つのステップで、自社のデータに置き換えられます。
+
+1. `data/sample_faqs.jsonl` を自社の FAQ に置き換え
+2. `data/sample_products.jsonl` を自社の商品データベースから出力したものに置き換え
+3. `data/sample_skin_concerns.jsonl` を自社の「肌悩み × 商品」のマッピングに置き換え
+
+その後 `make ingest` で再投入。詳しい手順は [`docs/customization.md`](docs/customization.md) を参照。
+
+---
+
+## 業界別の使い方
 
 | 業界 | 置き換え内容 |
 |---|---|
-| **化粧品 EC** | このテンプレそのまま |
+| **化粧品 EC** | このテンプレートをそのまま使う |
 | **美容医療クリニック** | `sample_products.jsonl` を施術メニューに、`sample_skin_concerns.jsonl` を施術対応悩みに置換 |
-| **ヘルスケア D2C**（サプリ・健康食品） | `sample_products.jsonl` を成分・効能配慮表現に、肌悩みを健康悩みに置換 |
-| **AI ビューティーテック** | このテンプレを社内 PoC のベースに、独自モデルに置換 |
+| **ヘルスケア D2C**（サプリ・健康食品） | `sample_products.jsonl` を成分・効能に配慮した表現に、肌悩みを健康悩みに置換 |
+| **AI ビューティーテック** | このテンプレートを社内 PoC（試作）のベースとして使い、独自モデルに置換 |
 
 ---
 
-## Built with
+## 使っている技術
 
-- [Anthropic Claude](https://claude.com/) (Sonnet 4.5 with **vision**)
-- [Dify](https://dify.ai/)
-- [LangChain](https://www.langchain.com/)
-- [promptfoo](https://www.promptfoo.dev/) for evaluation
-- [Weaviate](https://weaviate.io/) for vector storage
+- [Anthropic Claude](https://claude.com/)（Sonnet 4.5：画像認識と再利用機能を使用）
+- [Dify](https://dify.ai/)（ノーコード AI 開発プラットフォーム）
+- [LangChain](https://www.langchain.com/)（AI アプリ開発のフレームワーク）
+- 自前 Python 評価スクリプト（pytest 風、Claude Sonnet 4.5 が採点役）
+- [Weaviate](https://weaviate.io/)（ベクトル検索データベース）
 
 ---
 
-## License
+## ライセンス
 
 [MIT](LICENSE)
 
 ---
 
-## About AIOps Studio
+## MakiNest AI について
 
-AIOps Studio は、中堅企業の業務オペレーションを生成 AI でエージェント化する専門スタジオです。
+**MakiNest AI** は、仕事を巻き取り、可能性を育てる AI の巣。散らばった情報や繰り返し作業を AI で整理し、人とチームがもっと創造的に働ける余白をつくります。
 
-代表は AI / コンピュータビジョンエンジニア（**CVPR Workshop 2025 採択**、製造業現場 3年 → 大学（CV / 機械学習専攻）→ 企業の研究開発職）。
+代表は AI・コンピュータビジョンのエンジニア（**CVPR Workshop 2025 採択**、製造業現場 3 年 → 大学（コンピュータビジョン・機械学習専攻）→ 企業の研究開発職）。
 
-本リポジトリは、業務特化 AI × マルチモーダル RAG の参考実装として公開しています。
+このリポジトリは、業界特化型の AI × 文章・画像を両方扱う検索拡張生成（RAG）の参考実装として公開しています。
 
-詳細：[github.com/aiops-studio](https://github.com/aiops-studio)
+詳細：[github.com/makinestai](https://github.com/makinestai) / [makinestai.github.io](https://makinestai.github.io)

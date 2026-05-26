@@ -78,6 +78,43 @@ FAQ_CATEGORIES = {
 
 ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"]
 
+# Unsplash 画像 URL プール（化粧品・スキンケア関連、商用 OK、Unsplash License）
+# 各 photo_id は WebFetch で実選定済み、Markdown 表示・Zenn スクショ用
+UNSPLASH_PRODUCT_IMAGES = [
+    "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&q=80&fm=jpg&auto=format&fit=crop",  # assorted cosmetics
+    "https://images.unsplash.com/photo-1580870069867-74c57ee1bb07?w=600&q=80&fm=jpg&auto=format&fit=crop",  # white plastic bottles
+    "https://images.unsplash.com/photo-1573461160327-b450ce3d8e7f?w=600&q=80&fm=jpg&auto=format&fit=crop",  # dropper / serum
+    "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=600&q=80&fm=jpg&auto=format&fit=crop",  # clear glass bottle
+    "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&q=80&fm=jpg&auto=format&fit=crop",  # assorted makeup
+]
+
+# v3 P4：架空高価格帯ライン候補プール（実在ブランド NG、薬機法配慮）
+# 「高くて買えない高価格帯品と同じ成分が入っているプチプラ」= 強力な購買トリガー（奥さんヒアリング）
+PREMIUM_EQUIVALENT_POOL = [
+    {"name": "Premium Lift Concentrate", "price_jpy": 15000},
+    {"name": "Luxe Radiance Serum", "price_jpy": 18000},
+    {"name": "Sample Beauty Prestige Cream", "price_jpy": 22000},
+    {"name": "Velvet Aura Essence", "price_jpy": 12000},
+    {"name": "Atelier Renewal Oil", "price_jpy": 9800},
+    {"name": "Maison Hydra Boost", "price_jpy": 14000},
+    {"name": "Couture White Concentrate", "price_jpy": 19800},
+    {"name": "Eclat Pore Refiner", "price_jpy": 11500},
+]
+
+# 自社サイト限定特典プール（架空 EC、薬機法配慮）
+SITE_EXCLUSIVE_BENEFITS_POOL = [
+    "公式サイト限定：初回購入 15% OFF クーポン",
+    "定期便申込で 10% OFF + 送料無料",
+    "公式サイト限定サンプル付き",
+    "14 日間返品保証（肌に合わなかった場合）",
+    "公式サイト購入で毎月ポイント 2 倍",
+    "対象商品 ¥5,000 以上で送料無料",
+    "肌診断結果に基づく無料カウンセリング付き",
+    "公式 LINE 友達追加で ¥500 OFF クーポン",
+    "ギフトラッピング無料",
+    "あんしん 30 日サポート（公式サイト購入のみ）",
+]
+
 
 # ============================================================
 # FAQ テンプレート（--no-claude 用、薬機法配慮）
@@ -126,11 +163,30 @@ FAQ_TEMPLATES: dict[str, list[tuple[str, str]]] = {
 # ============================================================
 
 def generate_products(count: int) -> Iterable[dict]:
-    """架空化粧品商品データ。成分・効能（薬機法配慮表現）・価格・画像ファイル名。"""
+    """架空化粧品商品データ。成分・効能（薬機法配慮表現）・価格・画像・購入導線・自社限定特典。"""
     for i in range(1, count + 1):
         category = random.choice(PRODUCT_CATEGORIES)
         ingredients_used = random.sample(INGREDIENTS, k=random.randint(2, 4))
         skin_concerns_target = random.sample(SKIN_CONCERNS, k=random.randint(1, 3))
+        # v3 P1：自社サイト限定特典 2-3 個ランダム選択（自社 EC で買う理由を提示）
+        benefits = random.sample(SITE_EXCLUSIVE_BENEFITS_POOL, k=random.randint(2, 3))
+        # v3 P1：応答 Markdown 表示用の公開画像 URL（Unsplash 商用 OK プール）
+        if UNSPLASH_PRODUCT_IMAGES:
+            image_url = random.choice(UNSPLASH_PRODUCT_IMAGES)
+        else:
+            image_url = f"https://cdn.sample-beauty.example.com/products/PROD-{i:04d}.jpg"
+        # v3 P4：高価格帯ライン等価提示（実成分から 1-2 個共有、購買意欲喚起）
+        # v3 P6：appeal_axis でコピー多様化（同質性解消、5 軸 × 2 variant = 10 パターン）
+        premium = random.choice(PREMIUM_EQUIVALENT_POOL)
+        shared = random.sample(ingredients_used, k=min(len(ingredients_used), random.randint(1, 2)))
+        appeal_axis = random.choice(["ingredients", "formulation", "price_gap", "reviews", "research"])
+        premium_equivalent_to = {
+            "name": premium["name"],
+            "price_jpy": premium["price_jpy"],
+            "shared_ingredients": shared,
+            "appeal_axis": appeal_axis,
+            "appeal_variant": random.randint(0, 1),
+        }
 
         yield {
             "product_id": f"PROD-{i:04d}",
@@ -145,6 +201,12 @@ def generate_products(count: int) -> Iterable[dict]:
             "price_jpy": random.choice([1980, 2980, 3980, 4980, 5980, 7980, 9800]),
             "volume_ml": random.choice([30, 50, 100, 150, 200]),
             "image_path": f"data/sample_images/product_{i:04d}.jpg",
+            # v3 P1 新規 3 フィールド
+            "image_url": image_url,
+            "purchase_url": f"https://www.sample-beauty.example.com/products/PROD-{i:04d}",
+            "site_exclusive_benefits": benefits,
+            # v3 P4：高価格帯ライン等価提示
+            "premium_equivalent_to": premium_equivalent_to,
         }
 
 

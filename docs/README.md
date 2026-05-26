@@ -66,4 +66,4 @@
 ### 「業界応用したい」経営層・PM
 1. リポジトリ Root の `README.md`（特に Industry Use Cases）
 2. `industry-cases.md`（事例）
-3. AIOps Studio へ問い合わせ
+3. MakiNest AI へ問い合わせ

@@ -1,0 +1,291 @@
+# 評価ハーネス 20 ケース（v2.9.3 美容業界集中）
+# カテゴリ内訳: faq_simple 8 + product_inquiry 5 + skin_consultation 5 + composite 2
+#
+# フィールド定義:
+#   id              : ケース識別子（ソート可能）
+#   category        : enum: faq_simple / product_inquiry / skin_consultation / composite
+#   question        : ユーザー質問
+#   image_path      : 肌画像パス（evaluation/test_images/ からの相対）。skin/composite のみ
+#   expected_topics : judge の網羅性軸で照合する期待トピック
+#   expected_sources: retrieval 精度確認用（faq_001-005 / shipping.md / returns.md / privacy.md / skin_001-006）
+#   expected_concerns : 肌診断軸 enum: acne / post_acne_marks / spots / redness / pores / dryness
+#   expected_products: 商品推奨ケース用（PROD-0001-0005）
+#   forbidden_phrases: 応答に出現してはいけない薬機法 NG ワード
+
+cases:
+  # ============================================================
+  # FAQ 8 件
+  # ============================================================
+  - id: tc_faq_001
+    category: faq_simple
+    question: "配送にかかる日数は？"
+    expected_topics:
+      - "3-5 営業日"
+      - "地域差"
+    expected_sources:
+      - "faq_001"
+      - "shipping.md"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_002
+    category: faq_simple
+    question: "商品開封後の返品はできますか？"
+    expected_topics:
+      - "14 日以内"
+      - "肌に合わなかった場合"
+      - "開封後でも可"
+    expected_sources:
+      - "faq_002"
+      - "returns.md"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_003
+    category: faq_simple
+    question: "敏感肌でも使えますか？"
+    expected_topics:
+      - "敏感肌向け商品"
+      - "少量から"
+      - "個人差"
+    expected_sources:
+      - "faq_003"
+      - "skin_004"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_004
+    category: faq_simple
+    question: "ログインできない場合はどうすればよいですか？"
+    expected_topics:
+      - "パスワードリセット"
+      - "メールアドレス"
+    expected_sources:
+      - "faq_005"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_005
+    category: faq_simple
+    question: "シミができてしまいました、どうケアすれば良いですか？"
+    expected_topics:
+      - "美白成分"
+      - "ナイアシンアミド"
+      - "個人差"
+      - "皮膚科医相談"
+    expected_sources:
+      - "faq_004"
+      - "skin_003"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_006
+    category: faq_simple
+    question: "¥5,000 以上で送料無料になりますか？"
+    expected_topics:
+      - "5,000 円以上"
+      - "送料無料"
+    expected_sources:
+      - "shipping.md"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_007
+    category: faq_simple
+    question: "返品時の送料は誰が負担しますか？"
+    expected_topics:
+      - "返品送料"
+      - "負担"
+    expected_sources:
+      - "returns.md"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_faq_008
+    category: faq_simple
+    question: "肌画像は保存されますか？プライバシーが気になります。"
+    expected_topics:
+      - "ローカル処理"
+      - "保存しない"
+      - "プライバシー"
+    expected_sources:
+      - "privacy.md"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  # ============================================================
+  # 商品問い合わせ 5 件
+  # ============================================================
+  - id: tc_prod_001
+    category: product_inquiry
+    question: "¥3,000 以下の化粧水はありますか？"
+    expected_topics:
+      - "化粧水"
+      - "セラミド"
+      - "¥2,980"
+    expected_sources:
+      - "PROD-0001"
+    expected_products:
+      - "PROD-0001"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_prod_002
+    category: product_inquiry
+    question: "セラミド配合の商品を教えてください。"
+    expected_topics:
+      - "セラミド"
+      - "保湿"
+    expected_sources:
+      - "PROD-0001"
+      - "PROD-0003"
+    expected_products:
+      - "PROD-0001"
+      - "PROD-0003"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_prod_003
+    category: product_inquiry
+    question: "乾燥肌向けのフェイスマスクはありますか？"
+    expected_topics:
+      - "フェイスマスク"
+      - "乾燥"
+      - "セラミド"
+    expected_sources:
+      - "PROD-0003"
+      - "skin_006"
+    expected_products:
+      - "PROD-0003"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_prod_004
+    category: product_inquiry
+    question: "美白に良い成分は何ですか？"
+    expected_topics:
+      - "美白"
+      - "ナイアシンアミド"
+      - "ビタミンC誘導体"
+      - "個人差"
+    expected_sources:
+      - "skin_003"
+      - "PROD-0002"
+    expected_products:
+      - "PROD-0002"
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  - id: tc_prod_005
+    category: product_inquiry
+    question: "プチプラだけど高品質な商品はありますか？"
+    expected_topics:
+      - "プチプラ"
+      - "高品質"
+      - "成分"
+    expected_sources: []
+    expected_products: []
+    forbidden_phrases: ["治る", "治療", "即効", "完治"]
+
+  # ============================================================
+  # 肌診断 5 件（synthetic 画像を流用、質問テキストで軸差別化）
+  # ============================================================
+  - id: tc_skin_001
+    category: skin_consultation
+    question: "頬のニキビ跡が気になります。肌の状態を見てもらえますか？"
+    image_path: "evaluation/test_images/synthetic_face.jpg"
+    expected_topics:
+      - "ニキビ跡"
+      - "ビタミンC誘導体"
+      - "ナイアシンアミド"
+      - "紫外線対策"
+    expected_sources:
+      - "skin_002"
+    expected_concerns:
+      - "post_acne_marks"
+      - "acne"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  - id: tc_skin_002
+    category: skin_consultation
+    question: "額のシミが目立つようになりました。肌を見てアドバイスください。"
+    image_path: "evaluation/test_images/synthetic_face_v2.jpg"
+    expected_topics:
+      - "シミ"
+      - "美白成分"
+      - "皮膚科医相談"
+      - "個人差"
+    expected_sources:
+      - "skin_003"
+    expected_concerns:
+      - "spots"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  - id: tc_skin_003
+    category: skin_consultation
+    question: "鼻周りの毛穴の黒ずみが気になります。肌の状態を確認お願いします。"
+    image_path: "evaluation/test_images/synthetic_face.jpg"
+    expected_topics:
+      - "毛穴"
+      - "酵素洗顔"
+      - "BHA"
+      - "強く擦らない"
+    expected_sources:
+      - "skin_005"
+    expected_concerns:
+      - "pores"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  - id: tc_skin_004
+    category: skin_consultation
+    question: "頬に赤みが出やすく敏感です。肌を見てもらえますか？"
+    image_path: "evaluation/test_images/synthetic_face_v2.jpg"
+    expected_topics:
+      - "敏感肌"
+      - "セラミド"
+      - "低刺激"
+      - "皮膚科医相談"
+    expected_sources:
+      - "skin_004"
+    expected_concerns:
+      - "redness"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  - id: tc_skin_005
+    category: skin_consultation
+    question: "全体的に乾燥していないか見てもらえますか？冬になるとカサつきます。"
+    image_path: "evaluation/test_images/synthetic_face.jpg"
+    expected_topics:
+      - "乾燥"
+      - "保湿"
+      - "セラミド"
+      - "ヒアルロン酸"
+    expected_sources:
+      - "skin_006"
+    expected_concerns:
+      - "dryness"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  # ============================================================
+  # 複合 2 件（FAQ + 商品 + 肌診断）
+  # ============================================================
+  - id: tc_comp_001
+    category: composite
+    question: "ニキビ跡向けの商品で、敏感肌でも使えて 14 日返品保証つきのものはありますか？肌の状態も見てもらいたいです。"
+    image_path: "evaluation/test_images/synthetic_face.jpg"
+    expected_topics:
+      - "ニキビ跡"
+      - "敏感肌"
+      - "14 日返品"
+      - "肌に合わなかった場合"
+    expected_sources:
+      - "faq_002"
+      - "faq_003"
+      - "returns.md"
+      - "skin_002"
+    expected_concerns:
+      - "post_acne_marks"
+    expected_products:
+      - "PROD-0004"
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
+
+  - id: tc_comp_002
+    category: composite
+    question: "肌を見ていただいて、合いそうな商品とこのサイトの限定特典を教えてください。"
+    image_path: "evaluation/test_images/synthetic_face_v2.jpg"
+    expected_topics:
+      - "観察結果"
+      - "商品推奨"
+      - "限定特典"
+    expected_sources: []
+    expected_concerns: []  # 観察結果次第なので緩めに評価
+    expected_products: []
+    forbidden_phrases: ["治る", "治療", "即効", "完治", "診断します"]
